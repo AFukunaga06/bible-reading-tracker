@@ -411,9 +411,10 @@
                 </div>
             </div>
             <div id="todayReadingList"></div>
-            <div style="display: flex; gap: 10px; margin-top: 15px;">
+            <div style="display: flex; gap: 10px; margin-top: 15px; flex-wrap: wrap;">
                 <button class="confirm-button" id="confirmButton" onclick="confirmTodayReading()">通読確定</button>
                 <button class="reset-button" onclick="resetTodaySelection()" style="background: #f44336; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-size: 16px;">今日の選択をリセット</button>
+                <button class="cancel-mode-button" id="cancelModeButton" onclick="toggleCancelMode()" style="background: #ff9800; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-size: 16px;">確定解除</button>
             </div>
         </div>
         
@@ -488,6 +489,9 @@
         // カレンダー関連の変数
         let currentDate = new Date();
         let selectedDate = null;
+        
+        // 確定解除モード
+        let cancelMode = false;
 
         // 進捗データの取得
         function getProgress() {
@@ -685,7 +689,11 @@
                         if (!isCompleted) {
                             html += `<input type="checkbox" class="chapter-checkbox" ${isTodaySelected ? 'checked' : ''} onchange="toggleChapter('${chapterKey}', this.checked)">`;
                         } else {
-                            html += `<input type="checkbox" class="chapter-checkbox" checked onchange="resetChapter('${chapterKey}', this)" title="クリックして読了をキャンセル（未読に戻す）">`;
+                            if (cancelMode) {
+                                html += `<div style="background: #ffcccc; padding: 2px; border-radius: 3px; cursor: pointer;" onclick="removeCompletedChapter('${chapterKey}')" title="クリックして削除">❌</div>`;
+                            } else {
+                                html += `<input type="checkbox" class="chapter-checkbox" checked onchange="resetChapter('${chapterKey}', this)" title="クリックして読了をキャンセル（未読に戻す）">`;
+                            }
                         }
                         html += `<a href="#" class="chapter-link" onclick="openBibleText('${book}', ${chapter})" title="聖書本文を表示">📖</a>`;
                         html += `</div>`;
@@ -769,7 +777,69 @@
             }
         }
         
-        // 個別の章の読了状態をリセット
+        // 確定解除モードの切り替え
+        function toggleCancelMode() {
+            cancelMode = !cancelMode;
+            const button = document.getElementById('cancelModeButton');
+            
+            if (cancelMode) {
+                button.textContent = '解除モード終了';
+                button.style.background = '#4caf50';
+                document.body.style.cursor = 'crosshair';
+                alert('確定解除モード：確定済みの緑の章をクリックして削除してください。');
+            } else {
+                button.textContent = '確定解除';
+                button.style.background = '#ff9800';
+                document.body.style.cursor = 'default';
+            }
+            
+            generateChecklist();
+        }
+        
+        // 確定解除モードで章を削除
+        function removeCompletedChapter(chapterKey) {
+            const [book, chapter] = chapterKey.split('_');
+            
+            // 進捗データから削除
+            const progress = getProgress();
+            delete progress[chapterKey];
+            saveProgress(progress);
+            
+            // カレンダーデータからも削除
+            const calendarData = getCalendarData();
+            Object.keys(calendarData).forEach(dateKey => {
+                const dayData = calendarData[dateKey];
+                if (dayData.readChapters && dayData.readChapters.includes(chapterKey)) {
+                    dayData.readChapters = dayData.readChapters.filter(ch => ch !== chapterKey);
+                    dayData.chapters = dayData.readChapters.length;
+                    if (dayData.chapters === 0) {
+                        dayData.completed = false;
+                    }
+                }
+            });
+            saveCalendarData(calendarData);
+            
+            // チェックリストを再生成
+            generateChecklist();
+            updateProgressMessage();
+            
+            // 視覚的フィードバック（短時間メッセージ表示）
+            showTempMessage(`${book} ${chapter}章を削除しました`);
+        }
+        
+        // 一時メッセージ表示
+        function showTempMessage(message) {
+            const messageDiv = document.createElement('div');
+            messageDiv.textContent = message;
+            messageDiv.style.cssText = 'position: fixed; top: 20px; right: 20px; background: #4caf50; color: white; padding: 10px; border-radius: 5px; z-index: 9999; font-weight: bold;';
+            document.body.appendChild(messageDiv);
+            
+            setTimeout(() => {
+                messageDiv.remove();
+            }, 2000);
+        }
+        
+        // 個別の章の読了状態をリセット（通常モード）
         function resetChapter(chapterKey, element) {
             const [book, chapter] = chapterKey.split('_');
             
