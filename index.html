@@ -685,6 +685,7 @@
                         if (!isCompleted) {
                             html += `<input type="checkbox" class="chapter-checkbox" ${isTodaySelected ? 'checked' : ''} onchange="toggleChapter('${chapterKey}', this.checked)">`;
                         } else {
+                            console.log('Creating completed checkbox for:', chapterKey);
                             html += `<input type="checkbox" class="chapter-checkbox" checked onclick="resetChapter('${chapterKey}', this)" title="クリックして読了をキャンセル（未読に戻す）">`;
                         }
                         html += `<a href="#" class="chapter-link" onclick="openBibleText('${book}', ${chapter})" title="聖書本文を表示">📖</a>`;
@@ -771,18 +772,31 @@
         
         // 個別の章の読了状態をリセット
         function resetChapter(chapterKey, element) {
-            const [book, chapter] = chapterKey.split('_');
-            if (confirm(`${book} ${chapter}章の読了をキャンセルしますか？\n\n※この操作により、読了済みから未読に戻ります。`)) {
-                const progress = getProgress();
-                delete progress[chapterKey];
-                saveProgress(progress);
+            try {
+                console.log('resetChapter called with:', chapterKey);
+                const [book, chapter] = chapterKey.split('_');
+                console.log('Parsed:', { book, chapter });
                 
-                // チェックリストを再生成
-                generateChecklist();
-                updateProgressMessage();
-                
-                // 成功メッセージを表示
-                alert(`${book} ${chapter}章の読了をキャンセルしました。`);
+                if (confirm(`${book} ${chapter}章の読了をキャンセルしますか？\n\n※この操作により、読了済みから未読に戻ります。`)) {
+                    const progress = getProgress();
+                    console.log('Progress before delete:', progress);
+                    console.log('Key to delete:', chapterKey);
+                    
+                    delete progress[chapterKey];
+                    saveProgress(progress);
+                    
+                    console.log('Progress after delete:', progress);
+                    
+                    // チェックリストを再生成
+                    generateChecklist();
+                    updateProgressMessage();
+                    
+                    // 成功メッセージを表示
+                    alert(`${book} ${chapter}章の読了をキャンセルしました。`);
+                }
+            } catch (error) {
+                console.error('Error in resetChapter:', error);
+                alert('エラーが発生しました: ' + error.message);
             }
         }
         
