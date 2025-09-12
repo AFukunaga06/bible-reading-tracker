@@ -1,0 +1,31 @@
+{
+  "bibleProgress": {
+    "創世記_1": true,
+    "創世記_2": true,
+    "創世記_3": true,
+    "出エジプト記_1": true,
+    "マタイによる福音書_1": true,
+    "マタイによる福音書_2": true
+  },
+  "calendarData": {
+    "2025-09-10": {
+      "chapters": 3,
+      "completed": true,
+      "readChapters": [
+        "創世記_1",
+        "創世記_2",
+        "創世記_3"
+      ]
+    },
+    "2025-09-11": {
+      "chapters": 2,
+      "completed": true,
+      "readChapters": [
+        "出エジプト記_1",
+        "マタイによる福音書_1"
+      ]
+    }
+  },
+  "todayReading": [],
+  "exportDate": "2025-09-12T10:45:00.000Z"
+}
