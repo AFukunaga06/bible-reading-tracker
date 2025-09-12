@@ -685,7 +685,7 @@
                         if (!isCompleted) {
                             html += `<input type="checkbox" class="chapter-checkbox" ${isTodaySelected ? 'checked' : ''} onchange="toggleChapter('${chapterKey}', this.checked)">`;
                         } else {
-                            html += `<input type="checkbox" class="chapter-checkbox" checked onclick="resetChapter('${chapterKey}', this)" title="クリックして読了をリセット">`;
+                            html += `<input type="checkbox" class="chapter-checkbox" checked onclick="resetChapter('${chapterKey}', this)" title="クリックして読了をキャンセル（未読に戻す）">`;
                         }
                         html += `<a href="#" class="chapter-link" onclick="openBibleText('${book}', ${chapter})" title="聖書本文を表示">📖</a>`;
                         html += `</div>`;
@@ -771,17 +771,18 @@
         
         // 個別の章の読了状態をリセット
         function resetChapter(chapterKey, element) {
-            if (confirm('この章の読了状態をリセットしますか？')) {
+            const [book, chapter] = chapterKey.split('_');
+            if (confirm(`${book} ${chapter}章の読了をキャンセルしますか？\n\n※この操作により、読了済みから未読に戻ります。`)) {
                 const progress = getProgress();
                 delete progress[chapterKey];
                 saveProgress(progress);
                 
-                // チェックボックスの状態を更新
-                element.checked = false;
-                
                 // チェックリストを再生成
                 generateChecklist();
                 updateProgressMessage();
+                
+                // 成功メッセージを表示
+                alert(`${book} ${chapter}章の読了をキャンセルしました。`);
             }
         }
         
