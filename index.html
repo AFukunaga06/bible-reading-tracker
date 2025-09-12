@@ -404,9 +404,17 @@
         </div>
         
         <div class="today-reading-panel">
-            <h3>今日の読書記録</h3>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <h3>今日の読書記録</h3>
+                <div style="background: #e3f2fd; padding: 5px 10px; border-radius: 5px; font-weight: bold; color: #1976d2;">
+                    今日選択済み: <span id="todayCount">0</span>章
+                </div>
+            </div>
             <div id="todayReadingList"></div>
-            <button class="confirm-button" id="confirmButton" onclick="confirmTodayReading()">通読確定</button>
+            <div style="display: flex; gap: 10px; margin-top: 15px;">
+                <button class="confirm-button" id="confirmButton" onclick="confirmTodayReading()">通読確定</button>
+                <button class="reset-button" onclick="resetTodaySelection()" style="background: #f44336; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-size: 16px;">今日の選択をリセット</button>
+            </div>
         </div>
         
         <div class="main-content">
@@ -677,7 +685,7 @@
                         if (!isCompleted) {
                             html += `<input type="checkbox" class="chapter-checkbox" ${isTodaySelected ? 'checked' : ''} onchange="toggleChapter('${chapterKey}', this.checked)">`;
                         } else {
-                            html += `<input type="checkbox" class="chapter-checkbox" checked disabled>`;
+                            html += `<input type="checkbox" class="chapter-checkbox" checked onclick="resetChapter('${chapterKey}', this)" title="クリックして読了をリセット">`;
                         }
                         html += `<a href="#" class="chapter-link" onclick="openBibleText('${book}', ${chapter})" title="聖書本文を表示">📖</a>`;
                         html += `</div>`;
@@ -734,6 +742,10 @@
         function updateTodayReadingDisplay() {
             const todayList = getTodayReadingList();
             const todayReadingListEl = document.getElementById('todayReadingList');
+            const todayCountEl = document.getElementById('todayCount');
+            
+            // カウント表示を更新
+            todayCountEl.textContent = todayList.length;
             
             if (todayList.length === 0) {
                 todayReadingListEl.innerHTML = '<p>今日読む予定の章を選択してください。</p>';
@@ -745,6 +757,31 @@
                 });
                 html += '</div>';
                 todayReadingListEl.innerHTML = html;
+            }
+        }
+        
+        // 今日の選択をリセット
+        function resetTodaySelection() {
+            if (confirm('今日選択した章をすべてリセットしますか？')) {
+                saveTodayReadingList([]);
+                generateChecklist();
+                updateTodayReadingDisplay();
+            }
+        }
+        
+        // 個別の章の読了状態をリセット
+        function resetChapter(chapterKey, element) {
+            if (confirm('この章の読了状態をリセットしますか？')) {
+                const progress = getProgress();
+                delete progress[chapterKey];
+                saveProgress(progress);
+                
+                // チェックボックスの状態を更新
+                element.checked = false;
+                
+                // チェックリストを再生成
+                generateChecklist();
+                updateProgressMessage();
             }
         }
         
